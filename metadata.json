@@ -1,0 +1,5 @@
+{
+  "name": "YojanaMitra AI Waitlist",
+  "description": "A high-conversion landing page for YojanaMitra AI, connecting citizens to government benefits via a personal WhatsApp assistant.",
+  "requestFramePermissions": ["microphone"]
+}
