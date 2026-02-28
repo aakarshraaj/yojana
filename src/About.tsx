@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Globe2, HandHeart, HeartHandshake, Sparkles } from 'lucide-react';
+import { MandalaMotif, FloralBorder } from './IndianMotifs';
 
 type Language = 'en' | 'hi' | 'mr';
 
 const LANGUAGE_STORAGE_KEY = 'ym_language';
+const WAITLIST_FOCUS_FLAG = 'ym_focus_waitlist';
 
 function navigate(to: string) {
   if (window.location.pathname === to) return;
@@ -47,17 +49,17 @@ const translations: Record<Language, T> = {
     back: 'Back',
     navHome: 'Home',
     navAbout: 'About',
-    heroTag: 'Why we started YojanaMitra AI',
-    title: 'We built this for the people who were never told the truth.',
+    heroTag: 'Why joining early matters',
+    title: 'We built this so eligible families stop losing benefits.',
     subtitle:
-      "If you’ve ever felt lost in forms, deadlines, and confusing rules—you’re not alone. YojanaMitra exists so citizens don’t have to beg for what is already their right.",
+      'If forms, deadlines, and unclear rules have ever blocked you, this platform is for you. Join the waitlist now to get priority access in your district.',
     storyTitle: 'The story',
     story: [
       'We saw the same pattern again and again: someone needed help at the exact moment life became difficult—childbirth, hospital bills, a crop loss, a new business—and the support they deserved was hidden behind complicated language, missing information, and “go tomorrow” delays.',
       'In many homes, the cost wasn’t only money. It was dignity. People were made to feel small for asking questions. They didn’t know which scheme applied, which documents were needed, or what the real process was.',
       'We started YojanaMitra to change that. Not with another PDF. Not with another helpline that keeps you waiting. But with an AI that can explain, guide, remind, and protect you from misinformation—plus a human network that can step in when the real world gets messy.',
     ],
-    valuesTitle: 'What we believe',
+    valuesTitle: 'What you get as an early joiner',
     values: [
       {
         title: 'AI that makes things simple',
@@ -77,7 +79,7 @@ const translations: Record<Language, T> = {
     ],
     foundersTitle: 'Founders',
     foundersSubtitle:
-      'We’re building YojanaMitra with one obsession: making benefits accessible, understandable, and claimable for every citizen.',
+      'We are building YojanaMitra with one obsession: helping citizens discover, apply, and claim faster with fewer mistakes.',
     founders: [
       {
         name: 'Ashwin',
@@ -92,27 +94,27 @@ const translations: Record<Language, T> = {
         avatarUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Akarsh&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
       },
     ],
-    ctaTitle: 'If this feels personal, it’s because it is.',
+    ctaTitle: 'If this feels urgent, that is exactly the point.',
     ctaBody:
-      'Join the waitlist and we’ll send you priority access when YojanaMitra opens for your district.',
-    ctaButton: 'Go to waitlist',
+      'Join the waitlist now and secure priority access before the next invite batch is full.',
+    ctaButton: 'Join Priority Waitlist',
     footer: '© 2024 YojanaMitra AI. Built for Bharat.',
   },
   hi: {
     back: 'वापस',
     navHome: 'होम',
     navAbout: 'हमारे बारे में',
-    heroTag: 'हमने YojanaMitra AI क्यों शुरू किया',
-    title: 'यह उन लोगों के लिए है जिन्हें कभी साफ़ सच नहीं बताया गया.',
+    heroTag: 'जल्दी जुड़ना क्यों ज़रूरी है',
+    title: 'हमने यह इसलिए बनाया ताकि योग्य परिवारों का लाभ छूटना बंद हो.',
     subtitle:
-      'अगर आप फ़ॉर्म, अंतिम तिथियों और उलझे नियमों में कभी फँसे हैं—तो आप अकेले नहीं हैं। YojanaMitra इसलिए है ताकि नागरिकों को अपने हक के लिए हाथ जोड़कर न कहना पड़े।',
+      'अगर फ़ॉर्म, अंतिम तिथियां और उलझे नियम आपको रोकते रहे हैं, तो यह प्लेटफ़ॉर्म आपके लिए है। अभी जुड़ें ताकि आपके ज़िले में प्राथमिक पहुँच मिले।',
     storyTitle: 'हमारी कहानी',
     story: [
       'हमने बार‑बार वही देखा: ज़िंदगी के कठिन मोड़ पर किसी को मदद की सबसे ज़्यादा ज़रूरत होती है—बच्चे का जन्म, अस्पताल का खर्च, फसल का नुकसान, नया व्यवसाय—और जिस सहायता का अधिकार है, वह कठिन भाषा, अधूरी जानकारी और “कल आना” के पीछे छिप जाती है।',
       'कई घरों में कीमत सिर्फ़ पैसे की नहीं होती। कीमत होती है सम्मान की। सवाल पूछने पर लोगों को छोटा महसूस कराया जाता है। किस योजना में पात्र हैं, कौन से दस्तावेज़ चाहिए, असली प्रक्रिया क्या है—यह साफ़ नहीं होता।',
       'हमने YojanaMitra इसकी वजह से शुरू किया। एक और PDF के लिए नहीं। एक और हेल्पलाइन के लिए नहीं जो आपको इंतज़ार कराए। बल्कि ऐसी AI के लिए जो समझाए, मार्गदर्शन दे, याद दिलाए, गलत जानकारी से बचाए—और जब असली दुनिया में अड़चन आए, तो इंसानी नेटवर्क साथ खड़ा हो।',
     ],
-    valuesTitle: 'हम क्या मानते हैं',
+    valuesTitle: 'जल्दी जुड़ने पर आपको क्या मिलेगा',
     values: [
       {
         title: 'AI जो चीज़ों को सरल बनाए',
@@ -132,7 +134,7 @@ const translations: Record<Language, T> = {
     ],
     foundersTitle: 'संस्थापक',
     foundersSubtitle:
-      'हमारी एक ही ज़िद है: हर नागरिक के लिए लाभ को समझने योग्य, पाने योग्य और हासिल करने योग्य बनाना।',
+      'हमारी एक ही ज़िद है: नागरिकों को सही योजना जल्दी ढूँढने, सही तरीके से आवेदन करने और लाभ समय पर पाने में मदद करना।',
     founders: [
       {
         name: 'Ashwin',
@@ -147,27 +149,27 @@ const translations: Record<Language, T> = {
         avatarUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Akarsh&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
       },
     ],
-    ctaTitle: 'अगर यह व्यक्तिगत लगता है, तो इसलिए क्योंकि यह है.',
+    ctaTitle: 'अगर यह जरूरी लग रहा है, तो यही सही समझ है.',
     ctaBody:
-      'वेटलिस्ट में शामिल हों—आपके ज़िले में YojanaMitra खुलते ही हम आपको प्राथमिक प्रवेश भेजेंगे।',
-    ctaButton: 'वेटलिस्ट पर जाएँ',
+      'अभी वेटलिस्ट में जुड़ें और अगला इनवाइट बैच भरने से पहले प्राथमिक प्रवेश सुरक्षित करें।',
+    ctaButton: 'प्राथमिक वेटलिस्ट में जुड़ें',
     footer: '© 2024 YojanaMitra AI. भारत के लिए बनाई गई।',
   },
   mr: {
     back: 'मागे',
     navHome: 'होम',
     navAbout: 'आमच्याबद्दल',
-    heroTag: 'YojanaMitra AI आम्ही का सुरू केले',
-    title: 'ज्यांना कधी स्पष्ट सत्य सांगितलं गेलं नाही—त्यांच्यासाठी हे आहे.',
+    heroTag: 'लवकर सामील होणे का महत्त्वाचे आहे',
+    title: 'आम्ही हे यासाठी तयार केले की पात्र कुटुंबांचे लाभ चुकू नयेत.',
     subtitle:
-      'फॉर्म, अंतिम तारखा आणि गुंतागुंतीचे नियम यामध्ये तुम्ही कधी अडकलात—तर तुम्ही एकटे नाही. YojanaMitra यासाठी आहे की नागरिकांनी आपल्या हक्कासाठी विनवणं करू नये.',
+      'फॉर्म, अंतिम तारखा आणि गुंतागुंतीचे नियम यामुळे तुम्ही अडकलात, तर हे प्लॅटफॉर्म तुमच्यासाठी आहे. आत्ताच सामील व्हा म्हणजे तुमच्या जिल्ह्यात प्राधान्य प्रवेश मिळेल.',
     storyTitle: 'आमची गोष्ट',
     story: [
       'आम्ही पुन्हा‑पुन्हा तोच प्रसंग पाहिला: आयुष्य जिथे कठीण होतं तिथे मदतीची खरी गरज असते—बाळंतपण, हॉस्पिटलचा खर्च, पीक नुकसान, नवीन व्यवसाय—आणि ज्याचा हक्क आहे ती मदत कठीण भाषा, अपुरी माहिती आणि “उद्या या” यात हरवते.',
       'अनेक घरांमध्ये किंमत फक्त पैशांची नसते. किंमत असते प्रतिष्ठेची. प्रश्न विचारल्यावर लोकांना लहान वाटायला लावलं जातं. कोणती योजना लागू होते, कोणती कागदपत्रं लागतात, खरी प्रक्रिया काय—हे स्पष्ट नसतं.',
       'यामुळेच आम्ही YojanaMitra सुरू केलं. अजून एक PDF म्हणून नाही. अजून एक हेल्पलाइन म्हणून नाही जी तुम्हाला प्रतीक्षेत ठेवेल. तर अशी AI जी समजावते, मार्गदर्शन करते, आठवण करून देते, चुकीच्या माहितीपासून वाचवते—आणि वास्तवात अडथळे आले तर माणसांचा नेटवर्क तुमच्यासोबत उभा राहतो.',
     ],
-    valuesTitle: 'आमचा विश्वास',
+    valuesTitle: 'लवकर सामील झाल्यावर तुम्हाला काय मिळेल',
     values: [
       {
         title: 'सोपं करणारी AI',
@@ -187,7 +189,7 @@ const translations: Record<Language, T> = {
     ],
     foundersTitle: 'संस्थापक',
     foundersSubtitle:
-      'आमची एकच ध्यास: प्रत्येक नागरिकासाठी लाभ समजण्याजोगा, मिळण्याजोगा आणि मिळवण्याजोगा करणे.',
+      'आमचा एकच ध्यास: नागरिकांना योग्य योजना लवकर शोधणे, योग्य अर्ज करणे आणि लाभ वेळेत मिळवणे सुलभ करणे.',
     founders: [
       {
         name: 'Ashwin',
@@ -202,10 +204,10 @@ const translations: Record<Language, T> = {
         avatarUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Akarsh&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf',
       },
     ],
-    ctaTitle: 'हे वैयक्तिक वाटत असेल, तर ते खरंच वैयक्तिक आहे.',
+    ctaTitle: 'हे तातडीचे वाटत असेल, तर ते योग्यच आहे.',
     ctaBody:
-      'वेटलिस्टमध्ये सामील व्हा—तुमच्या जिल्यात YojanaMitra सुरू होताच आम्ही तुम्हाला प्राधान्य प्रवेश देऊ.',
-    ctaButton: 'वेटलिस्टकडे जा',
+      'आत्ताच वेटलिस्टमध्ये सामील व्हा आणि पुढचा इनवाइट बॅच भरायच्या आधी प्राधान्य प्रवेश सुरक्षित करा.',
+    ctaButton: 'प्राधान्य वेटलिस्टमध्ये सामील व्हा',
     footer: '© 2024 YojanaMitra AI. भारतासाठी बनवलेले.',
   },
 };
@@ -219,6 +221,10 @@ function getStoredLanguage(): Language {
 export default function About() {
   const [language, setLanguage] = useState<Language>(() => getStoredLanguage());
   const t = useMemo(() => translations[language], [language]);
+  const goToWaitlist = () => {
+    sessionStorage.setItem(WAITLIST_FOCUS_FLAG, '1');
+    navigate('/');
+  };
 
   const onLanguageChange = (next: Language) => {
     setLanguage(next);
@@ -226,62 +232,68 @@ export default function About() {
   };
 
   return (
-    <div className="min-h-screen bg-white selection:bg-brand-blue/10">
-      <header className="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t.back}
-          </button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center">
-              <div className="w-4 h-4 border-2 border-white rotate-45" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">YojanaMitra AI</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <nav className="hidden sm:flex items-center gap-2">
+    <div className="ym-shell min-h-screen selection:bg-brand-blue/10">
+      <header className="ym-header py-4">
+        <div className="py-2 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex justify-between items-center">
+          <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/')}
-              className="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              className="ym-nav-btn inline-flex items-center gap-2 bg-slate-100/80"
             >
-              {t.navHome}
+              <ArrowLeft className="w-4 h-4" />
+              {t.back}
             </button>
-            <button
-              onClick={() => navigate('/about')}
-              className="px-3 py-2 rounded-xl text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-100"
-            >
-              {t.navAbout}
-            </button>
-          </nav>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center">
+                <div className="w-4 h-4 border-2 border-white rotate-45" />
+              </div>
+              <span className="text-xl font-bold tracking-tight">YojanaMitra AI</span>
+            </div>
+          </div>
 
-          <div className="flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full text-xs text-slate-600">
-            <Globe2 className="w-4 h-4 text-brand-blue" />
-            <select
-              value={language}
-              onChange={(e) => onLanguageChange(e.target.value as Language)}
-              className="bg-transparent border-none text-xs font-medium focus:outline-none cursor-pointer"
+          <div className="flex items-center gap-3">
+            <nav className="hidden sm:flex items-center gap-2">
+              <button onClick={() => navigate('/')} className="ym-nav-btn">
+                {t.navHome}
+              </button>
+              <button onClick={() => navigate('/about')} className="ym-nav-btn ym-nav-btn-active">
+                {t.navAbout}
+              </button>
+            </nav>
+
+            <div className="ym-pill flex items-center gap-2 px-3 py-1 bg-slate-100/80 text-xs text-slate-600">
+              <Globe2 className="w-4 h-4 text-brand-blue" />
+              <select
+                value={language}
+                onChange={(e) => onLanguageChange(e.target.value as Language)}
+                className="bg-transparent border-none text-xs font-medium focus:outline-none cursor-pointer"
+              >
+                {languageOptions.map((option) => (
+                  <option key={option.id} value={option.id} className="text-slate-900">
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              onClick={goToWaitlist}
+              className="hidden sm:inline-flex ym-cta-muted px-4 py-2 rounded-xl text-sm font-semibold"
             >
-              {languageOptions.map((option) => (
-                <option key={option.id} value={option.id} className="text-slate-900">
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              {t.ctaButton}
+            </button>
           </div>
         </div>
       </header>
 
-      <main>
+      <main className="relative z-10">
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <MandalaMotif className="ym-mandala-spin ym-float absolute -left-24 top-36 h-64 w-64 text-orange-300/55" />
+          <MandalaMotif className="ym-mandala-spin absolute -right-20 top-[24rem] h-52 w-52 text-emerald-300/45 [animation-direction:reverse]" />
+        </div>
         <section className="pt-10 pb-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-brand-blue rounded-full text-xs font-bold uppercase tracking-wider mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-orange-50 text-brand-blue rounded-full text-xs font-bold uppercase tracking-wider mb-6">
                 <Sparkles className="w-3 h-3" />
                 {t.heroTag}
               </div>
@@ -295,7 +307,7 @@ export default function About() {
           </div>
         </section>
 
-        <section className="py-16 bg-slate-50">
+        <section className="ym-section-light py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-7">
@@ -311,7 +323,7 @@ export default function About() {
                 </div>
               </div>
               <div className="lg:col-span-5">
-                <div className="bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm">
+                <div className="ym-card-soft rounded-[2rem] p-8">
                   <h3 className="text-xl font-bold text-slate-900 mb-6">{t.valuesTitle}</h3>
                   <div className="space-y-6">
                     {t.values.map((v, idx) => {
@@ -353,7 +365,7 @@ export default function About() {
               {t.founders.map((f) => (
                 <div
                   key={f.name}
-                  className="bg-white border border-slate-100 rounded-[2.5rem] p-8 shadow-sm"
+                  className="ym-card-soft rounded-[2.5rem] p-8"
                 >
                   <div className="flex items-start gap-5">
                     <div className="w-20 h-20 rounded-3xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0">
@@ -378,7 +390,7 @@ export default function About() {
           </div>
         </section>
 
-        <section className="py-16 bg-slate-900">
+        <section className="py-16 bg-[#1f1711]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 sm:p-14 grid lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-8">
@@ -389,8 +401,8 @@ export default function About() {
               </div>
               <div className="lg:col-span-4 flex lg:justify-end">
                 <button
-                  onClick={() => navigate('/')}
-                  className="w-full sm:w-auto bg-brand-blue text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-blue-700 transition-colors shadow-xl shadow-brand-blue/20"
+                  onClick={goToWaitlist}
+                  className="ym-cta w-full sm:w-auto text-white px-8 py-4 rounded-2xl font-bold text-lg"
                 >
                   {t.ctaButton}
                 </button>
@@ -400,8 +412,9 @@ export default function About() {
         </section>
       </main>
 
-      <footer className="py-12 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-8">
+      <footer className="relative py-12 border-t border-white/60 bg-white/50 backdrop-blur-sm overflow-hidden">
+        <FloralBorder className="absolute inset-x-0 top-0 h-14 text-orange-500/80" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-8 relative z-10">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 bg-brand-blue rounded flex items-center justify-center">
               <div className="w-3 h-3 border-2 border-white rotate-45" />
@@ -411,7 +424,15 @@ export default function About() {
           <p className="text-xs text-slate-400">{t.footer}</p>
         </div>
       </footer>
+
+      <div className="sm:hidden fixed bottom-4 left-4 right-4 z-50">
+        <button
+          onClick={goToWaitlist}
+          className="ym-cta-muted w-full py-4 rounded-2xl font-semibold"
+        >
+          {t.ctaButton}
+        </button>
+      </div>
     </div>
   );
 }
-

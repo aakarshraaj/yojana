@@ -18,3 +18,17 @@ View your app in AI Studio: https://ai.studio/apps/b7b7074a-8d8d-49d1-ada5-2d772
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Production Waitlist Storage (Supabase)
+
+Recommended: store leads in Supabase.
+
+1. Create a Supabase project.
+2. Run SQL from [supabase/waitlist.sql](supabase/waitlist.sql).
+3. Add to your `.env.local`:
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `SUPABASE_WAITLIST_TABLE=waitlist` (optional if using default)
+4. Restart server: `npm run dev`
+
+If Supabase env vars are missing, the app automatically falls back to local SQLite/JSON storage.

@@ -1,4 +1,4 @@
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, useRef } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -18,11 +18,12 @@ import {
   MapPin,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { MandalaMotif, FloralBorder } from './IndianMotifs';
 
 type Language = 'en' | 'hi' | 'mr';
-type InterestKey = 'farming' | 'education' | 'business' | 'housing';
 
 const LANGUAGE_STORAGE_KEY = 'ym_language';
+const WAITLIST_FOCUS_FLAG = 'ym_focus_waitlist';
 
 function navigate(to: string) {
   if (window.location.pathname === to) return;
@@ -46,7 +47,7 @@ const scenarioMeta = [
 type ScenarioKey = (typeof scenarioMeta)[number]['key'];
 
 const assistMeta = [
-  { key: 'ai', icon: Sparkles, color: 'bg-blue-50 text-brand-blue' },
+  { key: 'ai', icon: Sparkles, color: 'bg-orange-50 text-brand-blue' },
   { key: 'updates', icon: RefreshCw, color: 'bg-emerald-50 text-emerald-600' },
   { key: 'support', icon: HandHeart, color: 'bg-rose-50 text-rose-600' },
   { key: 'maharashtra', icon: MapPin, color: 'bg-amber-50 text-amber-700' },
@@ -65,13 +66,19 @@ type Translations = {
     titleLine1: string;
     titleHighlight: string;
     description: string;
-    socialProofSuffix: string;
   };
   bullets: {
     line1Title: string;
     line1Body: string;
     line2Title: string;
     line2Body: string;
+  };
+  surpriseSection: {
+    eyebrow: string;
+    stat: string;
+    statLabel: string;
+    body: string;
+    footnote: string;
   };
   assistSection: {
     title: string;
@@ -91,8 +98,10 @@ type Translations = {
     namePlaceholder: string;
     mobileLabel: string;
     mobilePlaceholder: string;
-    interestLabel: string;
-    interestOptions: Record<InterestKey, string>;
+    ageLabel: string;
+    agePlaceholder: string;
+    stateLabel: string;
+    statePlaceholder: string;
     submitIdle: string;
     submitLoading: string;
   };
@@ -126,7 +135,7 @@ type Translations = {
   };
   success: {
     title: (name: string) => string;
-    description: (interestLabel: string) => string;
+    description: () => string;
     badge: string;
   };
   finalCta: {
@@ -146,30 +155,37 @@ type Translations = {
 const translations: Record<Language, Translations> = {
   en: {
     header: {
-      waitlistOpen: 'Waitlist Open',
+      waitlistOpen: 'Priority Waitlist Live',
       navHome: 'Home',
       navAbout: 'About',
     },
     hero: {
-      tagline: "It's Your Right, Not a Favor",
-      titleLine1: 'Stop Asking.',
-      titleHighlight: 'Start Claiming.',
+      tagline: 'Claim Every Rupee You Deserve',
+      titleLine1: "Don't Miss Benefits.",
+      titleHighlight: 'Join the Priority Waitlist.',
       description:
-        "Every year, ₹1,000s of Crores in government benefits go unclaimed because people don't know they exist. We're building the AI that fights for you.",
-      socialProofSuffix: 'citizens are taking back control',
+        "Most families lose money because scheme information is confusing or delayed. Join now to get first access to an AI Mitra that tells you what to claim, when to apply, and how to avoid mistakes.",
     },
     bullets: {
-      line1Title: 'No more "Chai-Paani":',
+      line1Title: 'No agent dependency:',
       line1Body:
-        "Your Mitra tells you exactly what's free, so nobody can ask for a bribe.",
-      line2Title: 'Always up-to-date:',
+        'Know the official process and documents up front, so nobody can mislead you.',
+      line2Title: 'No deadline surprises:',
       line2Body:
-        'We keep updating our knowledge base from the latest government announcements and deadlines—so you get what matters in your district, first.',
+        'Get timely updates from current government announcements, rule changes, and cut-off dates.',
+    },
+    surpriseSection: {
+      eyebrow: 'Did you know?',
+      stat: '4,600+',
+      statLabel: 'official central & state schemes for citizens of India.',
+      body: "Most families only ever hear about 3–4 of them. YojanaMitra's job is to quietly scan this maze and surface the few that actually fit your life, income, and district.",
+      footnote:
+        'We track central, state, and flagship local programs—and keep refining this list as governments add, merge, or close schemes.',
     },
     assistSection: {
       title: 'AI-first. Human-backed.',
       subtitle:
-        "Get the latest scheme updates, clear checklists, and trusted help—so you can claim what's yours with confidence.",
+        'From eligibility to submission, everything is designed for one outcome: successful claim filing.',
       items: {
         ai: {
           title: 'AI that understands your concerns',
@@ -190,22 +206,19 @@ const translations: Record<Language, Translations> = {
       },
     },
     form: {
-      joinTitle: 'Join the Movement',
+      joinTitle: 'Get Priority Access',
       joinSubtitle:
-        "We're launching district by district. Secure your spot in the priority queue.",
+        'We are activating districts in batches. Join now to receive early invite and faster onboarding.',
       nameLabel: 'Your Name',
       namePlaceholder: 'e.g. Rahul Patil',
       mobileLabel: 'WhatsApp Number',
       mobilePlaceholder: '+91 98765 43210',
-      interestLabel: 'I want to know about...',
-      interestOptions: {
-        farming: 'Farming',
-        education: 'Education',
-        business: 'Business',
-        housing: 'Housing',
-      },
-      submitIdle: 'Get Priority Access',
-      submitLoading: 'Joining...',
+      ageLabel: 'Age',
+      agePlaceholder: 'e.g. 32',
+      stateLabel: 'State',
+      statePlaceholder: 'e.g. Maharashtra',
+      submitIdle: 'Reserve My Spot',
+      submitLoading: 'Reserving...',
     },
     scenariosSection: {
       title: 'How your Mitra helps you every day',
@@ -242,17 +255,16 @@ const translations: Record<Language, Translations> = {
       },
     },
     rights: {
-      titleMain:
-        "It's time to stop being a \"Beneficiary\" and start being a Citizen.",
-      bullet1Title: 'Personalized for You',
+      titleMain: 'Stop waiting. Start claiming your rights on time.',
+      bullet1Title: 'Only Relevant Schemes',
       bullet1Body:
-        "We don't show you 1000 schemes. We show you the 3 that will change your life today.",
-      bullet2Title: 'No Middlemen',
+        'Not 1000 options. Just the few schemes most likely to create real financial impact for your family.',
+      bullet2Title: 'Zero Commission Path',
       bullet2Body:
-        "No more paying commissions to agents or 'helpers'. Your Mitra is free and always on your side.",
-      bullet3Title: 'Language of the Heart',
+        'Follow official guidance without paying agents, middlemen, or referral cuts.',
+      bullet3Title: 'Local Language, Clear Action',
       bullet3Body:
-        'Talk to us in Marathi, Hindi, or your local dialect. We understand you perfectly.',
+        'Ask in Marathi, Hindi, or English and get checklist-style next steps you can act on immediately.',
     },
     chat: {
       cardTitle: 'Your Personal Mitra',
@@ -265,15 +277,15 @@ const translations: Record<Language, Translations> = {
     },
     success: {
       title: (name) => `You're in, ${name}!`,
-      description: (interestLabel) =>
-        `We've added you to the ${interestLabel} priority list. You'll be among the first to get your personal AI Mitra on WhatsApp.`,
-      badge: 'Priority Access Granted',
+      description: () =>
+        'Your profile is locked in. You will get early WhatsApp access when the next invite batch opens.',
+      badge: 'Spot Reserved',
     },
     finalCta: {
-      title: "Ready to claim what's yours?",
+      title: 'Ready to stop missing eligible benefits?',
       subtitle:
-        "Join the waitlist today. We're opening access to the first 50,000 citizens this month.",
-      button: 'Join the Waitlist Now',
+        'Join now and secure your place before the next district onboarding closes.',
+      button: 'Join Priority Waitlist',
     },
     footer: {
       privacy: 'Privacy',
@@ -285,30 +297,37 @@ const translations: Record<Language, Translations> = {
   },
   hi: {
     header: {
-      waitlistOpen: 'वेटलिस्ट खुली है',
+      waitlistOpen: 'प्राथमिक वेटलिस्ट लाइव',
       navHome: 'होम',
       navAbout: 'हमारे बारे में',
     },
     hero: {
       tagline: 'यह आपका अधिकार है, एहसान नहीं',
-      titleLine1: 'मांगना बंद करें.',
-      titleHighlight: 'अपना हक लेना शुरू करें.',
+      titleLine1: 'लाभ छूटना बंद करें.',
+      titleHighlight: 'प्राथमिक वेटलिस्ट में जुड़ें.',
       description:
-        'हर साल सरकारी योजनाओं में हज़ारों करोड़ रुपये सिर्फ़ इसलिए नहीं लिए जाते क्योंकि लोगों को पता ही नहीं होता कि वे मौजूद हैं। हम आपके लिए लड़ने वाली AI बना रहे हैं।',
-      socialProofSuffix: 'नागरिक अपना हक वापस ले रहे हैं',
+        'ज़्यादातर परिवार जानकारी, प्रक्रिया और समयसीमा की कमी के कारण लाभ खो देते हैं। अभी जुड़ें और ऐसा AI मित्र पाएं जो बताए: कौन‑सी योजना आपके लिए सही है, कब आवेदन करना है, और कैसे बिना गलती जमा करना है।',
     },
     bullets: {
-      line1Title: 'अब और "चाय‑पानी" नहीं:',
+      line1Title: 'एजेंट पर निर्भरता खत्म:',
       line1Body:
-        'आपका मित्र आपको साफ‑साफ बताता है कि क्या मुफ्त है, ताकि कोई भी आपसे रिश्वत न मांग सके।',
-      line2Title: 'हमेशा अपडेटेड:',
+        'आधिकारिक प्रक्रिया और दस्तावेज़ पहले से जानिए, ताकि कोई आपको गुमराह न कर सके।',
+      line2Title: 'डेडलाइन मिस नहीं होगी:',
       line2Body:
-        'हम नवीनतम सरकारी घोषणाओं, नियमों में बदलाव और अंतिम तिथियों के आधार पर अपना नॉलेज बेस लगातार अपडेट करते हैं—ताकि आपके ज़िले की सबसे ज़रूरी जानकारी आपको सबसे पहले मिले।',
+        'सरकारी घोषणाओं, नियम बदलाव और अंतिम तिथियों के आधार पर समय पर अपडेट पाएं।',
+    },
+    surpriseSection: {
+      eyebrow: 'क्या आपको पता है?',
+      stat: '4,600+',
+      statLabel: 'भारत के नागरिकों के लिए आधिकारिक केंद्र और राज्य योजनाएँ।',
+      body: 'ज़्यादातर परिवारों को इनमें से सिर्फ़ 3–4 योजनाओं के बारे में ही कभी पता चलता है। YojanaMitra चुपचाप इस पूरे जाल को स्कैन करता है और आपके जीवन, आय और ज़िले के हिसाब से सिर्फ़ ज़रूरी योजनाएँ आगे लाता है।',
+      footnote:
+        'हम केंद्र, राज्य और प्रमुख स्थानीय कार्यक्रमों को लगातार ट्रैक करते हैं—और जैसे‑जैसे सरकारें योजनाएँ जोड़ती, मिलाती या बंद करती हैं, हम इस सूची को अपडेट करते रहते हैं।',
     },
     assistSection: {
       title: 'AI पहले. इंसानों का साथ.',
       subtitle:
-        'नवीनतम योजना अपडेट, साफ़ चेकलिस्ट, और भरोसेमंद मदद—ताकि आप आत्मविश्वास से अपना हक ले सकें।',
+        'पात्रता से लेकर आवेदन जमा होने तक पूरा सिस्टम एक ही लक्ष्य पर बना है: आपका सफल दावा।',
       items: {
         ai: {
           title: 'AI जो आपकी चिंता समझे',
@@ -329,22 +348,19 @@ const translations: Record<Language, Translations> = {
       },
     },
     form: {
-      joinTitle: 'आंदोलन से जुड़ें',
+      joinTitle: 'प्राथमिक प्रवेश पाएं',
       joinSubtitle:
-        'हम ज़िले‑ज़िले में शुरू कर रहे हैं। प्राथमिक सूची में अपनी जगह अभी पक्की करें।',
+        'हम ज़िले के हिसाब से बैच में शुरू कर रहे हैं। अभी जुड़ें, ताकि अगली इनवाइट सूची में आपका नाम रहे।',
       nameLabel: 'आपका नाम',
       namePlaceholder: 'जैसे: राहुल पाटिल',
       mobileLabel: 'व्हॉट्सअॅप नंबर',
       mobilePlaceholder: '+91 98765 43210',
-      interestLabel: 'मुझे इन योजनाओं के बारे में जानना है...',
-      interestOptions: {
-        farming: 'खेती',
-        education: 'शिक्षा',
-        business: 'व्यवसाय',
-        housing: 'घर / आवास',
-      },
-      submitIdle: 'प्राथमिक प्रवेश पाएं',
-      submitLoading: 'जुड़ रहे हैं...',
+      ageLabel: 'उम्र',
+      agePlaceholder: 'जैसे: 32',
+      stateLabel: 'राज्य',
+      statePlaceholder: 'जैसे: महाराष्ट्र',
+      submitIdle: 'मेरी जगह सुरक्षित करें',
+      submitLoading: 'सुरक्षित किया जा रहा है...',
     },
     scenariosSection: {
       title: 'आपका मित्र हर दिन आपकी कैसे मदद करता है',
@@ -382,17 +398,16 @@ const translations: Record<Language, Translations> = {
       },
     },
     rights: {
-      titleMain:
-        "अब 'लाभार्थी' रहना छोड़कर सच में 'नागरिक' बनने का समय आ गया है।",
-      bullet1Title: 'आपके लिए पर्सनल',
+      titleMain: 'इंतज़ार नहीं, समय पर दावा करें।',
+      bullet1Title: 'सिर्फ़ ज़रूरी योजनाएँ',
       bullet1Body:
-        'हम आपको 1000 योजनाएँ नहीं दिखाते। हम सिर्फ़ वे 3 योजनाएँ बताते हैं जो आज ही आपकी ज़िंदगी बदल सकती हैं।',
-      bullet2Title: 'कोई दलाल नहीं',
+        '1000 विकल्प नहीं। सिर्फ़ वे योजनाएँ जो आपके परिवार को असली फायदा दे सकती हैं।',
+      bullet2Title: 'बिना कमीशन का रास्ता',
       bullet2Body:
-        "अब एजेंट या 'हेल्पर' को कमीशन देने की ज़रूरत नहीं। आपका मित्र पूरी तरह मुफ्त है और हमेशा आपकी तरफ़ रहता है।",
-      bullet3Title: 'दिल की भाषा',
+        'एजेंट, दलाल या कमीशन के बिना आधिकारिक तरीके से आवेदन करें।',
+      bullet3Title: 'स्थानीय भाषा, साफ़ कदम',
       bullet3Body:
-        'हमसे मराठी, हिंदी या अपनी बोली में बात कीजिए। हम आपको पूरी तरह समझते हैं।',
+        'मराठी, हिंदी या अंग्रेज़ी में पूछिए और तुरंत काम आने वाली चेकलिस्ट पाएं।',
     },
     chat: {
       cardTitle: 'आपका निजी मित्र',
@@ -405,15 +420,15 @@ const translations: Record<Language, Translations> = {
     },
     success: {
       title: (name) => `${name}, आप शामिल हो चुके हैं!`,
-      description: (interestLabel) =>
-        `हमने आपको ${interestLabel} की प्राथमिक सूची में जोड़ दिया है। आपको सबसे पहले अपना निजी AI मित्र व्हॉट्सअॅप पर मिलेगा।`,
-      badge: 'प्राथमिक प्रवेश स्वीकृत',
+      description: () =>
+        'आपकी प्रोफ़ाइल सुरक्षित हो गई है। अगला इनवाइट बैच खुलते ही आपको WhatsApp पर प्राथमिक पहुंच मिलेगी।',
+      badge: 'जगह सुरक्षित',
     },
     finalCta: {
-      title: 'अपना हक वापस लेने के लिए तैयार हैं?',
+      title: 'योग्य लाभ छूटना बंद करना चाहते हैं?',
       subtitle:
-        'आज ही वेटलिस्ट में शामिल हो जाइए। इस महीने हम पहले 50,000 नागरिकों के लिए प्रवेश खोल रहे हैं।',
-      button: 'अभी वेटलिस्ट में शामिल हों',
+        'अभी वेटलिस्ट में जुड़ें और अगली जिला ऑनबोर्डिंग बंद होने से पहले अपनी जगह पक्की करें।',
+      button: 'प्राथमिक वेटलिस्ट में जुड़ें',
     },
     footer: {
       privacy: 'गोपनीयता',
@@ -425,30 +440,37 @@ const translations: Record<Language, Translations> = {
   },
   mr: {
     header: {
-      waitlistOpen: 'वेटलिस्ट सुरू आहे',
+      waitlistOpen: 'प्राधान्य वेटलिस्ट सुरू',
       navHome: 'होम',
       navAbout: 'आमच्याबद्दल',
     },
     hero: {
       tagline: 'हा तुमचा हक्क आहे, उपकार नाही',
-      titleLine1: 'विनवणं थांबवा.',
-      titleHighlight: 'आपला हक्क घेण्यास सुरुवात करा.',
+      titleLine1: 'लाभ चुकवणे थांबवा.',
+      titleHighlight: 'प्राधान्य वेटलिस्टमध्ये सामील व्हा.',
       description:
-        'दरवर्षी शासकीय योजनांमध्ये हजारो कोटी रुपये फक्त यासाठी वापरले जात नाहीत कारण लोकांना त्या योजनांची माहितीच नसते. आम्ही तुमच्यासाठी लढणारी AI तयार करत आहोत.',
-      socialProofSuffix: 'नागरिक पुन्हा आपला हक्क मिळवत आहेत',
+        'अनेक कुटुंबे माहिती, प्रक्रिया आणि अंतिम तारीख न समजल्यामुळे लाभ गमावतात. आत्ताच सामील व्हा आणि असा AI मित्र मिळवा जो सांगेल: कोणती योजना लागू आहे, कधी अर्ज करायचा, आणि चूक न करता कसे सबमिट करायचे.',
     },
     bullets: {
-      line1Title: 'आता "चहा‑पाणी" नाही:',
+      line1Title: 'एजंटवर अवलंबित्व संपवा:',
       line1Body:
-        'तुमचा मित्र नेमके काय मोफत आहे ते सांगतो, त्यामुळे कोणीही तुमच्याकडून लाच मागू शकत नाही.',
-      line2Title: 'नेहमी अद्ययावत:',
+        'अधिकृत प्रक्रिया आणि कागदपत्रे आधीच जाणून घ्या, म्हणजे कोणीही दिशाभूल करू शकणार नाही.',
+      line2Title: 'डेडलाइन चुकणार नाही:',
       line2Body:
-        'ताज्या शासकीय घोषणा, नियम बदल आणि अंतिम तारखांनुसार आम्ही आमचा नॉलेज बेस सतत अपडेट करत राहतो—म्हणून तुमच्या जिल्याची सर्वात आवश्यक माहिती सर्वात आधी मिळते.',
+        'शासकीय घोषणा, नियम बदल आणि अंतिम तारखांनुसार वेळेवर अपडेट मिळवा.',
+    },
+    surpriseSection: {
+      eyebrow: 'तुम्हाला माहिती आहे का?',
+      stat: '4,600+',
+      statLabel: 'भारताच्या नागरिकांसाठी अधिकृत केंद्र आणि राज्य योजना.',
+      body: 'बहुतेक कुटुंबांना यातल्या फक्त 3–4 योजनांचीच कधी माहिती मिळते. YojanaMitra शांतपणे या सगळ्या जंजाळातून शोध घेतो आणि तुमच्या आयुष्य, उत्पन्न आणि जिल्ह्याला खरंच लागू होणाऱ्या काहीच योजनांना पुढे आणतो.',
+      footnote:
+        'आम्ही केंद्र, राज्य आणि महत्त्वाच्या स्थानिक कार्यक्रमांचे सतत निरीक्षण करतो—सरकार योजना जोडते, एकत्र करते किंवा बंद करते तसतसं ही यादी आम्ही अपडेट करत राहतो.',
     },
     assistSection: {
       title: 'AI आधी. माणसांचा आधार.',
       subtitle:
-        'नवीनतम योजनांचे अपडेट, स्पष्ट चेकलिस्ट आणि विश्वासार्ह मदत—म्हणून तुम्ही आत्मविश्वासाने तुमचा हक्क मिळवू शकता.',
+        'पात्रतेपासून अर्ज सबमिट होईपर्यंत संपूर्ण प्रणाली एका उद्दिष्टासाठी आहे: तुमचा यशस्वी दावा.',
       items: {
         ai: {
           title: 'तुमच्या चिंता समजून घेणारी AI',
@@ -469,22 +491,19 @@ const translations: Record<Language, Translations> = {
       },
     },
     form: {
-      joinTitle: 'या मोहिमेत सहभागी व्हा',
+      joinTitle: 'प्राधान्य प्रवेश मिळवा',
       joinSubtitle:
-        'आम्ही जिल्याप्रमाणे सुरू करत आहोत. प्राधान्य यादीत आपली जागा आत्ताच निश्चित करा.',
+        'आम्ही जिल्हानुसार बॅचमध्ये सुरू करतो. आत्ताच सामील व्हा म्हणजे पुढच्या इनवाइट यादीत तुमचे नाव राहील.',
       nameLabel: 'तुमचे नाव',
       namePlaceholder: 'उदा.: राहुल पाटिल',
       mobileLabel: 'व्हॉट्सअॅप क्रमांक',
       mobilePlaceholder: '+91 98765 43210',
-      interestLabel: 'मला या योजनांबद्दल माहिती हवी आहे...',
-      interestOptions: {
-        farming: 'शेती',
-        education: 'शिक्षण',
-        business: 'व्यवसाय',
-        housing: 'घरकुल',
-      },
-      submitIdle: 'प्राधान्य प्रवेश मिळवा',
-      submitLoading: 'जोडले जात आहे...',
+      ageLabel: 'वय',
+      agePlaceholder: 'उदा.: 32',
+      stateLabel: 'राज्य',
+      statePlaceholder: 'उदा.: महाराष्ट्र',
+      submitIdle: 'माझी जागा राखीव करा',
+      submitLoading: 'राखीव करत आहे...',
     },
     scenariosSection: {
       title: 'तुमचा मित्र रोजच्या आयुष्यात कसा मदत करतो',
@@ -522,17 +541,16 @@ const translations: Record<Language, Translations> = {
       },
     },
     rights: {
-      titleMain:
-        "आता 'लाभार्थी' राहणं थांबवून खऱ्या अर्थाने 'नागरिक' बनायची वेळ आली आहे.",
-      bullet1Title: 'फक्त तुमच्यासाठी खास',
+      titleMain: 'वाट पाहू नका. वेळेवर दावा करा.',
+      bullet1Title: 'फक्त लागू योजना',
       bullet1Body:
-        'आम्ही तुम्हाला 1000 योजना दाखवत नाही. आजच तुमचे आयुष्य बदलू शकतील अशा फक्त 3 योजना आम्ही सांगतो.',
-      bullet2Title: 'मध्यस्थ नाहीत',
+        '1000 पर्याय नाहीत. तुमच्या कुटुंबाला प्रत्यक्ष फायदा देणाऱ्या काहीच योजनांवर लक्ष.',
+      bullet2Title: 'शून्य कमिशन मार्ग',
       bullet2Body:
-        "आता एजंट किंवा 'मदतनीसां'ना कमिशन देण्याची गरज नाही. तुमचा मित्र पूर्णपणे मोफत आहे आणि कायम तुमच्या बाजूने आहे.",
-      bullet3Title: 'मनाची भाषा',
+        'एजंट, मध्यस्थ किंवा कमिशन शिवाय अधिकृत पद्धतीने अर्ज करा.',
+      bullet3Title: 'स्थानिक भाषा, स्पष्ट पावले',
       bullet3Body:
-        'आमच्याशी मराठीत, हिंदीत किंवा तुमच्या बोलीभाषेत बोला. आम्ही तुम्हाला पूर्णपणे समजून घेतो.',
+        'मराठीत, हिंदीत किंवा इंग्रजीत विचारा आणि लगेच वापरता येणारी चेकलिस्ट मिळवा.',
     },
     chat: {
       cardTitle: 'तुमचा वैयक्तिक मित्र',
@@ -545,15 +563,15 @@ const translations: Record<Language, Translations> = {
     },
     success: {
       title: (name) => `${name}, तुम्ही वेटलिस्टमध्ये सामील झाला आहात!`,
-      description: (interestLabel) =>
-        `आम्ही तुम्हाला ${interestLabel} प्राधान्य यादीत सामील केले आहे. तुम्हाला तुमचा वैयक्तिक AI मित्र व्हॉट्सअॅपवर सर्वात आधी मिळेल.`,
-      badge: 'प्राधान्य प्रवेश मंजूर',
+      description: () =>
+        'तुमची प्रोफाइल राखीव झाली आहे. पुढचा इनवाइट बॅच उघडताच WhatsApp वर तुम्हाला प्राधान्य प्रवेश मिळेल.',
+      badge: 'जागा राखीव',
     },
     finalCta: {
-      title: 'आपला हक्क परत मिळवायला तयार आहात?',
+      title: 'तुमचे पात्र लाभ चुकणे थांबवायचे आहे?',
       subtitle:
-        'आजच वेटलिस्टमध्ये नाव नोंदवा. या महिन्यात आम्ही पहिल्या 50,000 नागरिकांसाठी प्रवेश उघडत आहोत.',
-      button: 'आत्ताच वेटलिस्टमध्ये सामील व्हा',
+        'आत्ताच वेटलिस्टमध्ये सामील व्हा आणि पुढचा जिल्हा ऑनबोर्डिंग बंद होण्यापूर्वी आपली जागा निश्चित करा.',
+      button: 'प्राधान्य वेटलिस्टमध्ये सामील व्हा',
     },
     footer: {
       privacy: 'गोपनीयता',
@@ -574,20 +592,20 @@ function getStoredLanguage(): Language {
 export default function App() {
   const [mobileNumber, setMobileNumber] = useState('');
   const [name, setName] = useState('');
-  const [interest, setInterest] = useState<InterestKey>('farming');
+  const [age, setAge] = useState('');
+  const [state, setState] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState('');
-  const [waitlistCount, setWaitlistCount] = useState(12450);
   const [language, setLanguage] = useState<Language>(() => getStoredLanguage());
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   const t = translations[language];
 
   useEffect(() => {
-    fetch('/api/waitlist/count')
-      .then((res) => res.json())
-      .then((data) => setWaitlistCount(data.count))
-      .catch(() => {});
+    if (sessionStorage.getItem(WAITLIST_FOCUS_FLAG) !== '1') return;
+    sessionStorage.removeItem(WAITLIST_FOCUS_FLAG);
+    scrollToWaitlist(true);
   }, []);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -601,7 +619,7 @@ export default function App() {
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, mobile: mobileNumber, interest }),
+        body: JSON.stringify({ name, mobile: mobileNumber, age, state, interest: 'General' }),
       });
 
       const data = await res.json();
@@ -617,59 +635,71 @@ export default function App() {
     }
   };
 
-  const interestLabel = t.form.interestOptions[interest];
+  const scrollToWaitlist = (focusName = true) => {
+    document.getElementById('waitlist-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (focusName) {
+      window.setTimeout(() => nameInputRef.current?.focus({ preventScroll: true }), 260);
+    }
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white selection:bg-brand-blue/10">
+    <div className="ym-shell min-h-screen flex flex-col selection:bg-brand-blue/10">
       {/* Header */}
-      <header className="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center">
-            <div className="w-4 h-4 border-2 border-white rotate-45" />
+      <header className="ym-header py-4">
+        <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center">
+              <div className="w-4 h-4 border-2 border-white rotate-45" />
+            </div>
+            <span className="text-xl font-bold tracking-tight">YojanaMitra AI</span>
           </div>
-          <span className="text-xl font-bold tracking-tight">YojanaMitra AI</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <nav className="hidden md:flex items-center gap-1">
+          <div className="flex items-center gap-3">
+            <nav className="hidden md:flex items-center gap-1">
+              <button onClick={() => navigate('/')} className="ym-nav-btn ym-nav-btn-active">
+                {t.header.navHome}
+              </button>
+              <button onClick={() => navigate('/about')} className="ym-nav-btn">
+                {t.header.navAbout}
+              </button>
+            </nav>
+            <div className="ym-pill hidden sm:flex items-center gap-2 px-3 py-1 bg-slate-100/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <Zap className="w-3 h-3 text-brand-blue" />
+              {t.header.waitlistOpen}
+            </div>
+            <div className="ym-pill flex items-center gap-2 px-3 py-1 bg-slate-100/80 text-xs text-slate-600">
+              <Globe2 className="w-4 h-4 text-brand-blue" />
+              <select
+                value={language}
+                onChange={(e) => {
+                  const next = e.target.value as Language;
+                  setLanguage(next);
+                  localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+                }}
+                className="bg-transparent border-none text-xs font-medium focus:outline-none cursor-pointer"
+              >
+                {languageOptions.map((option) => (
+                  <option key={option.id} value={option.id} className="text-slate-900">
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
             <button
-              onClick={() => navigate('/')}
-              className="px-3 py-2 rounded-xl text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-100"
+              onClick={scrollToWaitlist}
+              className="hidden sm:inline-flex ym-cta-muted items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold"
             >
-              {t.header.navHome}
+              {t.finalCta.button}
+              <ArrowRight className="w-4 h-4" />
             </button>
-            <button
-              onClick={() => navigate('/about')}
-              className="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
-            >
-              {t.header.navAbout}
-            </button>
-          </nav>
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-            <Zap className="w-3 h-3 text-brand-blue" />
-            {t.header.waitlistOpen}
-          </div>
-          <div className="flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full text-xs text-slate-600">
-            <Globe2 className="w-4 h-4 text-brand-blue" />
-            <select
-              value={language}
-              onChange={(e) => {
-                const next = e.target.value as Language;
-                setLanguage(next);
-                localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
-              }}
-              className="bg-transparent border-none text-xs font-medium focus:outline-none cursor-pointer"
-            >
-              {languageOptions.map((option) => (
-                <option key={option.id} value={option.id} className="text-slate-900">
-                  {option.label}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
       </header>
 
-      <main className="flex-grow">
+      <main className="relative z-10 flex-grow">
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <MandalaMotif className="ym-mandala-spin ym-float absolute -left-24 top-24 h-64 w-64 text-orange-300/60" />
+          <MandalaMotif className="ym-mandala-spin absolute -right-20 top-[28rem] h-56 w-56 text-emerald-300/50 [animation-direction:reverse]" />
+        </div>
         {/* Hero Section */}
         <section className="relative pt-12 pb-24 overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -679,7 +709,7 @@ export default function App() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-brand-blue rounded-full text-xs font-bold uppercase tracking-wider mb-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-orange-50 text-brand-blue rounded-full text-xs font-bold uppercase tracking-wider mb-6">
                   <Scale className="w-3 h-3" />
                   {t.hero.tagline}
                 </div>
@@ -712,24 +742,11 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                  <div className="flex -space-x-2">
-                    {[1, 2, 3, 4].map((i) => (
-                      <img
-                        key={i}
-                        src={`https://picsum.photos/seed/${i + 20}/100/100`}
-                        className="w-10 h-10 rounded-full border-2 border-white object-cover"
-                        referrerPolicy="no-referrer"
-                      />
-                    ))}
-                  </div>
-                  <div className="text-sm">
-                    <span className="font-bold text-slate-900">
-                      {waitlistCount.toLocaleString()}+
-                    </span>
-                    <span className="text-slate-500 ml-1">{t.hero.socialProofSuffix}</span>
-                  </div>
+                <div className="text-sm text-slate-500 font-medium mb-10">
+                  One quick form. Early access. No spam.
                 </div>
+
+                <div className="h-2" />
               </motion.div>
 
               {/* Waitlist Card */}
@@ -738,9 +755,10 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="relative"
+                id="waitlist-form"
               >
                 <div className="absolute -inset-4 bg-brand-blue/5 rounded-[2.5rem] blur-3xl -z-10" />
-                <div className="bg-white p-8 sm:p-10 rounded-[2rem] shadow-2xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
+                <div className="ym-card p-8 sm:p-10 rounded-[2rem] relative overflow-hidden">
                   <AnimatePresence mode="wait">
                     {!isSuccess ? (
                       <motion.div
@@ -751,13 +769,13 @@ export default function App() {
                       >
                         <h2 className="text-2xl font-bold mb-2">{t.form.joinTitle}</h2>
                         <p className="text-slate-500 mb-8">{t.form.joinSubtitle}</p>
-
                         <form onSubmit={handleSubmit} className="space-y-6">
                           <div>
                             <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">
                               {t.form.nameLabel}
                             </label>
                             <input
+                              ref={nameInputRef}
                               type="text"
                               required
                               value={name}
@@ -781,27 +799,31 @@ export default function App() {
                             />
                           </div>
 
-                          <div>
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">
-                              {t.form.interestLabel}
-                            </label>
-                            <div className="grid grid-cols-2 gap-3">
-                              {(['farming', 'education', 'business', 'housing'] as InterestKey[]).map(
-                                (key) => (
-                                  <button
-                                    key={key}
-                                    type="button"
-                                    onClick={() => setInterest(key)}
-                                    className={`px-4 py-3 rounded-xl text-sm font-bold border transition-all ${
-                                      interest === key
-                                        ? 'bg-brand-blue text-white border-brand-blue shadow-lg shadow-brand-blue/20'
-                                        : 'bg-white text-slate-600 border-slate-200 hover:border-brand-blue'
-                                    }`}
-                                  >
-                                    {t.form.interestOptions[key]}
-                                  </button>
-                                ),
-                              )}
+                          <div className="grid sm:grid-cols-2 gap-4">
+                            <div>
+                              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">
+                                {t.form.ageLabel}
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={age}
+                                onChange={(e) => setAge(e.target.value)}
+                                placeholder={t.form.agePlaceholder}
+                                className="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue outline-none transition-all"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">
+                                {t.form.stateLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={state}
+                                onChange={(e) => setState(e.target.value)}
+                                placeholder={t.form.statePlaceholder}
+                                className="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue outline-none transition-all"
+                              />
                             </div>
                           </div>
 
@@ -814,7 +836,7 @@ export default function App() {
 
                           <button
                             disabled={isSubmitting}
-                            className="w-full bg-brand-blue text-white py-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 hover:bg-blue-700 transition-all shadow-xl shadow-brand-blue/20 disabled:opacity-50"
+                            className="ym-cta w-full text-white py-5 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-50"
                           >
                             {isSubmitting ? t.form.submitLoading : t.form.submitIdle}
                             <ArrowRight className="w-5 h-5" />
@@ -833,7 +855,7 @@ export default function App() {
                         </div>
                         <h2 className="text-3xl font-bold mb-4">{t.success.title(name)}</h2>
                         <p className="text-slate-600 mb-8">
-                          {t.success.description(interestLabel)}
+                          {t.success.description()}
                         </p>
                         <div className="p-4 bg-green-50 rounded-2xl border border-green-100 inline-flex items-center gap-2 text-green-700 font-bold text-sm">
                           <Star className="w-4 h-4 fill-current" />
@@ -865,7 +887,7 @@ export default function App() {
                 return (
                   <div
                     key={meta.key}
-                    className="bg-white border border-slate-100 rounded-[1.75rem] p-6 shadow-sm"
+                    className="ym-card-soft rounded-[1.75rem] p-6"
                   >
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center ${meta.color} mb-5`}
@@ -881,8 +903,68 @@ export default function App() {
           </div>
         </section>
 
+        {/* Surprise Schemes Stat */}
+        <section className="py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-[#1f1711] rounded-[2.5rem] px-8 py-10 sm:px-12 sm:py-12 text-white grid lg:grid-cols-2 gap-10 items-center relative overflow-hidden">
+              <div className="absolute -right-10 -top-10 w-64 h-64 bg-brand-blue/20 blur-3xl rounded-full pointer-events-none" />
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 text-brand-blue rounded-full text-[11px] font-bold uppercase tracking-wider mb-6">
+                  <Sparkles className="w-3 h-3" />
+                  {t.surpriseSection.eyebrow}
+                </div>
+                <div className="flex items-baseline gap-3 mb-4">
+                  <span className="text-5xl sm:text-6xl font-extrabold tracking-tight">
+                    {t.surpriseSection.stat}
+                  </span>
+                  <span className="text-sm sm:text-base text-slate-200 max-w-xs">
+                    {t.surpriseSection.statLabel}
+                  </span>
+                </div>
+                <p className="text-slate-200 text-sm sm:text-base leading-relaxed mb-4">
+                  {t.surpriseSection.body}
+                </p>
+                <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                  {t.surpriseSection.footnote}
+                </p>
+              </div>
+              <div className="relative z-10">
+                <div className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-7 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-2xl bg-brand-blue/20 flex items-center justify-center">
+                      <div className="w-4 h-4 border-2 border-white rotate-45" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                        YojanaMitra Snapshot
+                      </div>
+                      <div className="text-sm text-slate-100">
+                        From thousands of schemes to the 3 that matter to you.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-3 text-sm text-slate-200">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1.5 h-8 rounded-full bg-emerald-400" />
+                      <p>Central, state, and key local programs in one smart map.</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-1.5 h-8 rounded-full bg-orange-400" />
+                      <p>Filtered by your family, income band, and district.</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-1.5 h-8 rounded-full bg-amber-400" />
+                      <p>Explained as simple checklists you can act on today.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Real World Scenarios */}
-        <section className="py-24 bg-slate-50">
+        <section className="ym-section-light py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-16">
               <h2 className="text-4xl font-bold mb-4 text-slate-900">
@@ -899,7 +981,7 @@ export default function App() {
                   <motion.div
                     key={meta.key}
                     whileHover={{ y: -5 }}
-                    className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col h-full"
+                    className="ym-card-soft p-8 rounded-[2.5rem] flex flex-col h-full"
                   >
                     <div className="flex items-start gap-6 mb-8">
                       <div
@@ -936,7 +1018,7 @@ export default function App() {
         {/* The "Rights" Section */}
         <section className="py-24 overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-slate-900 rounded-[3rem] p-8 sm:p-16 relative overflow-hidden">
+            <div className="bg-[#1f1711] rounded-[3rem] p-8 sm:p-16 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-1/2 h-full bg-brand-blue/10 blur-[120px] -z-0" />
 
               <div className="relative z-10 grid lg:grid-cols-2 gap-16 items-center">
@@ -1009,18 +1091,30 @@ export default function App() {
             <h2 className="text-4xl font-bold mb-6">{t.finalCta.title}</h2>
             <p className="text-slate-600 mb-10 text-lg">{t.finalCta.subtitle}</p>
             <button
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="bg-slate-900 text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-slate-800 transition-all shadow-xl shadow-slate-200"
+              onClick={scrollToWaitlist}
+              className="ym-cta text-white px-10 py-5 rounded-2xl font-bold text-lg inline-flex items-center gap-2"
             >
               {t.finalCta.button}
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </section>
       </main>
 
+      <div className="sm:hidden fixed bottom-4 left-4 right-4 z-50">
+        <button
+          onClick={scrollToWaitlist}
+          className="ym-cta-muted w-full py-4 rounded-2xl font-semibold text-base inline-flex items-center justify-center gap-2"
+        >
+          {t.finalCta.button}
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+
       {/* Footer */}
-      <footer className="py-12 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-8">
+      <footer className="relative py-12 border-t border-white/60 bg-white/50 backdrop-blur-sm overflow-hidden">
+        <FloralBorder className="absolute inset-x-0 top-0 h-14 text-orange-500/80" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-8 relative z-10">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 bg-brand-blue rounded flex items-center justify-center">
               <div className="w-3 h-3 border-2 border-white rotate-45" />
@@ -1052,4 +1146,3 @@ export default function App() {
     </div>
   );
 }
-

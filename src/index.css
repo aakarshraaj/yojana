@@ -1,19 +1,167 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-blue: #2563eb;
-  --color-brand-green: #22c55e;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-blue: #f97316;
+  --color-brand-green: #10b981;
+  --color-brand-ink: #0f172a;
+  --color-brand-surface: #fff3e7;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
   body {
-    @apply font-sans text-slate-900 bg-white;
+    @apply font-sans text-slate-900 bg-[#faf8f4];
+    background-image:
+      radial-gradient(circle at 7% 4%, rgba(249, 115, 22, 0.12), transparent 28%),
+      radial-gradient(circle at 93% 8%, rgba(16, 185, 129, 0.08), transparent 26%),
+      linear-gradient(180deg, #faf8f4 0%, #f8f5ef 55%, #fcfbf8 100%);
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.018em;
+    color: var(--color-brand-ink);
+  }
+
+  button,
+  a,
+  input,
+  select {
+    transition: all 220ms ease;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-brand-blue) 60%, white);
+    outline-offset: 2px;
   }
 }
 
 .grid-bg {
   background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+@layer components {
+  .ym-shell {
+    @apply relative overflow-hidden;
+  }
+
+  .ym-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.2) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+    background-size: 56px 56px;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ym-shell::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #f97316 0%, #ffffff 48%, #10b981 100%);
+    pointer-events: none;
+    z-index: 45;
+  }
+
+  .ym-header {
+    @apply sticky top-0 z-40 backdrop-blur-xl border-b border-white/50;
+    background: color-mix(in srgb, white 82%, #f6efe5);
+  }
+
+  .ym-nav-btn {
+    @apply px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-900 border border-transparent;
+  }
+
+  .ym-nav-btn-active {
+    @apply text-slate-900 border-slate-200 bg-white/90;
+    box-shadow: inset 3px 0 0 rgba(249, 115, 22, 0.35), 0 10px 28px rgba(15, 23, 42, 0.07);
+  }
+
+  .ym-pill {
+    @apply rounded-full border border-white/70;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+  }
+
+  .ym-card {
+    @apply border border-slate-200/70 bg-white/90 backdrop-blur-sm;
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+  }
+
+  .ym-card-soft {
+    @apply border border-slate-200/60 bg-white/80 backdrop-blur-sm;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .ym-cta {
+    background: #f59e0b;
+    box-shadow: 0 14px 28px rgba(245, 158, 11, 0.28);
+  }
+
+  .ym-cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+  }
+
+  .ym-cta-muted {
+    @apply border border-slate-300 bg-white text-slate-800;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+  }
+
+  .ym-cta-muted:hover {
+    @apply bg-slate-50;
+  }
+
+  .ym-section-light {
+    @apply border-y border-white/60;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(252, 248, 241, 0.68));
+  }
+
+  .ym-mandala-spin {
+    animation: ym-spin 24s linear infinite;
+    transform-origin: center;
+  }
+
+  .ym-float {
+    animation: ym-float 7s ease-in-out infinite;
+  }
+}
+
+@keyframes ym-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ym-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
